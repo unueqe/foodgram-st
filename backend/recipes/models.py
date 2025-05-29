@@ -91,9 +91,59 @@ class RecipeIngredient(models.Model):
     class Meta:
         verbose_name = "Количество ингредиента"
         verbose_name_plural = "Количество ингредиентов"
-        constaints = [
+        constraints = [
             UniqueConstraint(
                 fields=["recipe", "ingredient"],
                 name="unique_recipe_ingredient"
+            )
+        ]
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="favorites",
+        verbose_name="Пользователь",
+    )
+    recipe = models.ForeignKey(
+        Recipe,
+        on_delete=models.CASCADE,
+        related_name="in_favorite",
+        verbose_name="Рецепт",
+    )
+
+    class Meta:
+        verbose_name = "Избранное",
+        verbose_name_plural = "Избранное"
+        constraints = [
+            UniqueConstraint(
+                fields=["user", "recipe"],
+                name="unique_favorite_recipe"
+            )
+        ]
+
+
+class ShoppingCart(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="shopping_cart",
+        verbose_name="Пользователь",
+    )
+    recipe = models.ForeignKey(
+        Recipe,
+        on_delete=models.CASCADE,
+        related_name="in_shopping_cart",
+        verbose_name="Рецепт",
+    )
+
+    class Meta:
+        verbose_name = "Список покупок",
+        verbose_name_plural = "Избранное"
+        constraints = [
+            UniqueConstraint(
+                fields=["user", "recipe"],
+                name="unique_shooping_cart_recipe"
             )
         ]
