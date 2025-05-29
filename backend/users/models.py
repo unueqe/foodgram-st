@@ -4,30 +4,26 @@ from django.contrib.auth.models import AbstractUser
 
 class User(AbstractUser):
     email = models.EmailField(
-        verbose_name="Электронная почта",
+        "Электронная почта",
         unique=True,
     )
-
     username = models.CharField(
-        verbose_name="Никнейм",
-        max_length=150,
+        "Никнейм",
+        max_length=100,
         unique=True,
     )
-
     first_name = models.CharField(
-        verbose_name="Имя",
+        "Имя",
         max_length=150,
         unique=False,
     )
-
     last_name = models.CharField(
-        verbose_name="Фамилия",
+        "Фамилия",
         max_length=150,
         unique=False,
     )
-
     avatar = models.ImageField(
-        verbose_name="Аватар",
+        "Аватар",
         upload_to="users/",
         blank=True,
         null=True,
