@@ -18,8 +18,8 @@ class Ingredient(models.Model):
     )
 
     class Meta:
-        verbose_name = "Ингредиент",
-        verbose_name_plural = "Ингредиенты",
+        verbose_name = "Ингредиент"
+        verbose_name_plural = "Ингредиенты"
         ordering = ("name",)
         constraints = [
             UniqueConstraint(
@@ -64,8 +64,8 @@ class Recipe(models.Model):
     )
 
     class Meta:
-        verbose_name = "Рецепт",
-        verbose_name_plural = "Рецепты",
+        verbose_name = "Рецепт"
+        verbose_name_plural = "Рецепты"
         ordering = ("-pub_date",)
 
     def __str__(self):
@@ -140,7 +140,7 @@ class ShoppingCart(models.Model):
 
     class Meta:
         verbose_name = "Список покупок",
-        verbose_name_plural = "Избранное"
+        verbose_name_plural = "Списки покупок"
         constraints = [
             UniqueConstraint(
                 fields=["user", "recipe"],
