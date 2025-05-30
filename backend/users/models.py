@@ -6,11 +6,12 @@ from django.db.models import UniqueConstraint
 class User(AbstractUser):
     email = models.EmailField(
         "Электронная почта",
+        max_length=254,
         unique=True,
     )
     username = models.CharField(
         "Никнейм",
-        max_length=100,
+        max_length=150,
         unique=True,
     )
     first_name = models.CharField(
@@ -25,7 +26,7 @@ class User(AbstractUser):
     )
     avatar = models.ImageField(
         "Аватар",
-        upload_to="users/",
+        upload_to="users/avatars/",
         blank=True,
         null=True,
     )

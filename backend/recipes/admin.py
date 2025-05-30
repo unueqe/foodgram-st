@@ -20,7 +20,7 @@ class RecipeAdmin(admin.ModelAdmin):
 
     @admin.display(description="В избранном")
     def favorites_count(self, obj):
-        return obj.in_favorite.count()
+        return obj.is_favorited.count()
 
 
 @admin.register(Ingredient)

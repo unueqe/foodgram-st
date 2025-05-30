@@ -10,11 +10,11 @@ User = get_user_model()
 class Ingredient(models.Model):
     name = models.CharField(
         "Название",
-        max_length=150,
+        max_length=128,
     )
     measurement_unit = models.CharField(
         "Единица измерения",
-        max_length=20
+        max_length=64
     )
 
     class Meta:
@@ -45,15 +45,14 @@ class Recipe(models.Model):
     )
     image = models.ImageField(
         "Картинка",
-        upload_to="recipes/",
+        upload_to="recipes/images/",
     )
     text = models.TextField("Текстовое описание")
-    ingridients = models.ManyToManyField(
+    ingredients = models.ManyToManyField(
         Ingredient,
         through="RecipeIngredient",
-        related_name="recipes",
         verbose_name="Ингредиенты",
-    ),
+    )
     cooking_time = models.PositiveIntegerField(
         "Время приготовления",
         validators=[MinValueValidator(1)],
@@ -76,11 +75,13 @@ class RecipeIngredient(models.Model):
     recipe = models.ForeignKey(
         Recipe,
         on_delete=models.CASCADE,
+        related_name='recipe_ingredients',
         verbose_name="Рецепт",
     )
     ingredient = models.ForeignKey(
         Ingredient,
         on_delete=models.CASCADE,
+        related_name='ingredients_in_recipe',
         verbose_name="Ингредиент",
     )
     amount = models.PositiveIntegerField(
@@ -109,7 +110,7 @@ class Favorite(models.Model):
     recipe = models.ForeignKey(
         Recipe,
         on_delete=models.CASCADE,
-        related_name="in_favorite",
+        related_name="is_favorited",
         verbose_name="Рецепт",
     )
 
@@ -134,7 +135,7 @@ class ShoppingCart(models.Model):
     recipe = models.ForeignKey(
         Recipe,
         on_delete=models.CASCADE,
-        related_name="in_shopping_cart",
+        related_name="is_in_shopping_cart",
         verbose_name="Рецепт",
     )
 
