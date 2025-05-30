@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import RegexValidator
 from django.db.models import UniqueConstraint
 
 
@@ -13,6 +14,7 @@ class User(AbstractUser):
         "Никнейм",
         max_length=150,
         unique=True,
+        validators=[RegexValidator(regex=r"^[\w.@+-]+$")],
     )
     first_name = models.CharField(
         "Имя",
