@@ -1,4 +1,5 @@
 import tempfile
+
 from django.db.models import Sum
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
@@ -15,24 +16,20 @@ from djoser.views import UserViewSet
 
 from django_filters.rest_framework import DjangoFilterBackend
 
-from users.models import Subscription
 from recipes.models import (Recipe, Ingredient,
                             RecipeIngredient, Favorite, ShoppingCart)
-from recipes.filters import IngredientFilter, RecipeFilter
 
+from .filters import IngredientFilter, RecipeFilter
 from .paginations import CustomPagination
 from .permissions import IsAuthorOrReadOnly
-
-
-from users.serializers import (
+from .serializers import (
     CustomUserSerializer,
     CustomUserCreateSerializer,
     CustomUserCreateResponseSerializer,
     SetAvatarSerializer,
     SetPasswordSerializer,
     SubscriptionSerializer,
-)
-from recipes.serializers import (
+    SubscriptionCreateSerializer,
     IngredientSerializer,
     RecipeSerializer,
     RecipeCreateSerializer,
@@ -48,21 +45,21 @@ class CustomUserViewSet(UserViewSet):
     queryset = User.objects.all()
     pagination_class = CustomPagination
 
-    def get_serializer_class(self):
-        if self.action == "create":
-            return CustomUserCreateSerializer
-        elif self.action == "list" or self.action == "retrieve":
-            return CustomUserSerializer
-        elif self.action == "subscriptions":
-            return SubscriptionSerializer
-        elif self.action == "subscribe":
-            return SubscriptionSerializer
-        elif self.action == "set_avatar":
-            return SetAvatarSerializer
-        elif self.action == "set_password":
-            return SetPasswordSerializer
+    serializers = {
+        "create": CustomUserCreateSerializer,
+        "list": CustomUserSerializer,
+        "retrieve": CustomUserSerializer,
+        "subscriptions": SubscriptionSerializer,
+        "subscribe": SubscriptionCreateSerializer,
+        "set_avatar": SetAvatarSerializer,
+        "set_password": SetPasswordSerializer
+    }
 
-        return super().get_serializer_class()
+    def get_serializer_class(self):
+        return self.serializers.get(
+            self.action,
+            super().get_serializer_class()
+        )
 
     def get_permissions(self):
         if self.action == "create":
@@ -125,37 +122,46 @@ class CustomUserViewSet(UserViewSet):
         author = get_object_or_404(User, id=id)
 
         if request.method == "POST":
-            if request.user == author:
-                return Response(
-                    {"errors": "Вы не можете подписаться на самого себя."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            subscription = Subscription.objects.filter(
-                subscriber=request.user,
-                author=author
-            )
-            if subscription.exists():
-                return Response(
-                    {"errors": "Вы уже подписаны на этого автора."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            Subscription.objects.create(
-                subscriber=request.user,
-                author=author
-            )
             serializer = self.get_serializer(
+                data={"author": author.id, "subscriber": request.user.id},
+                context={"request": request}
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+
+            response_serializer = SubscriptionSerializer(
                 author,
                 context={"request": request}
             )
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+            # if request.user == author:
+            #     return Response(
+            #         {"errors": "Вы не можете подписаться на самого себя."},
+            #         status=status.HTTP_400_BAD_REQUEST
+            #     )
+
+            # subscription = request.user.subscriptions.filter(author=author)
+            # if subscription.exists():
+            #     return Response(
+            #         {"errors": "Вы уже подписаны на этого автора."},
+            #         status=status.HTTP_400_BAD_REQUEST
+            #     )
+
+            # Subscription.objects.create(
+            #     subscriber=request.user,
+            #     author=author
+            # )
+            # serializer = self.get_serializer(
+            #     author,
+            #     context={"request": request}
+            # )
+            return Response(
+                response_serializer.data,
+                status=status.HTTP_201_CREATED
+            )
 
         elif request.method == "DELETE":
-            subscription = Subscription.objects.filter(
-                subscriber=request.user,
-                author=author
-            )
+            subscription = request.user.subscriptions.filter(author=author)
             if not subscription.exists():
                 return Response(
                     {"errors": "Вы не подписаны на этого автора."},
@@ -176,11 +182,9 @@ class CustomUserViewSet(UserViewSet):
 
         if request.method == "PUT":
             serializer = self.get_serializer(user, data=request.data)
-            if serializer.is_valid():
-                serializer.save()
-                return Response(serializer.data, status=status.HTTP_200_OK)
-            return Response(serializer.errors,
-                            status=status.HTTP_400_BAD_REQUEST)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
 
         elif request.method == "DELETE":
             if not user.avatar:
